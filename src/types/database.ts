@@ -2,6 +2,7 @@
  * Definiciones de tipos TypeScript para el modelo de datos de Supabase.
  * Tareas: HU01 - Usuarios, estudiantes y lecciones.
  *          HU04 - Vocabulario, gramática, construcciones, pronunciación y preguntas.
+ *          HU09 - Resultado de la evaluación (nota, aciertos y estado).
  * Autor: Yunior
  */
 
@@ -100,6 +101,20 @@ export interface Pregunta {
   alternativa_d: string;
   respuesta_correcta: RespuestaCorrecta;
   orden: number;
+}
+
+/** Resultado de la evaluación final de una lección (HU09 - Yunior). */
+export interface Resultado {
+  id_leccion_estudiante: number;
+  id_estudiante: number;
+  id_leccion: string;
+  fecha_realizacion: string;
+  nota_obtenida: number;
+  aciertos: number;
+  total_preguntas: number;
+  estado: 'aprobado' | 'desaprobado';
+  intentos: number;
+  completada: boolean;
 }
 
 export type RolUsuario = 'docente' | 'estudiante' | 'ninguno';

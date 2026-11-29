@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   AlertCircle,
@@ -25,7 +25,9 @@ import VocabularioStep from "./VocabularioStep";
 import { ETAPAS_LECCION } from "./etapas";
 import { ModalConfirm } from "../ui";
 import { speakWord } from "../../lib/tts";
+import { useAuth } from "../../context/AuthContext";
 import type { ResultadoEvaluacion } from "../../lib/evaluacion";
+import { guardarResultadoEvaluacion } from "../../lib/resultados";
 
 type LoadState = "loading" | "error" | "not_found" | "ready";
 
@@ -42,6 +44,7 @@ export default function EstudianteLeccionView() {
     etapa?: string;
   }>();
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [leccion, setLeccion] = useState<LeccionConContenido | null>(null);
   const [loadState, setLoadState] = useState<LoadState>("loading");
@@ -55,6 +58,7 @@ export default function EstudianteLeccionView() {
   const [frasesCompletadas, setFrasesCompletadas] = useState<number[]>([]);
   const [resultadoEvaluacion, setResultadoEvaluacion] =
     useState<ResultadoEvaluacion | null>(null);
+  const guardandoResultadoRef = useRef(false);
   const [activeGrammarWordIdx, setActiveGrammarWordIdx] = useState<
     number | null
   >(null);
@@ -472,9 +476,31 @@ export default function EstudianteLeccionView() {
               <EvaluacionStep
                 key={leccion.id_leccion}
                 preguntas={leccion.preguntas}
-                onFinish={(resultado) => {
-                  setResultadoEvaluacion(resultado);
-                  setCompletedTour(true);
+                onFinish={async (resultado) => {
+                  if (!resultado) {
+                    setResultadoEvaluacion(null);
+                    setCompletedTour(true);
+                    return;
+                  }
+
+                  if (!user) {
+                    throw new Error("No hay una sesión de estudiante activa.");
+                  }
+
+                  if (guardandoResultadoRef.current) return;
+
+                  guardandoResultadoRef.current = true;
+                  try {
+                    await guardarResultadoEvaluacion({
+                      idUsuario: user.idUsuario,
+                      idLeccion: leccion.id_leccion,
+                      resultado,
+                    });
+                    setResultadoEvaluacion(resultado);
+                    setCompletedTour(true);
+                  } finally {
+                    guardandoResultadoRef.current = false;
+                  }
                 }}
               />
             )}
