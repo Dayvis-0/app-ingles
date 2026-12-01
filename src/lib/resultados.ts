@@ -6,8 +6,11 @@ import type { Resultado } from "../types/database";
  * Persistencia de resultados de evaluación (HU09 - Yunior).
  *
  * La nota se calcula en `evaluacion.ts` con la misma fórmula que usa la
- * pantalla. Aquí solo se guarda el resultado final, actualizando los intentos
- * cuando el estudiante repite la lección.
+ * pantalla. Aquí solo se guarda el resultado final.
+ *
+ * Cada intento se inserta como una fila nueva para conservar el historial:
+ * repetir la lección ya no sobrescribe el resultado anterior y `intentos`
+ * queda como el número de intento de esa fila.
  */
 
 export type GuardarResultadoInput = {
@@ -37,8 +40,30 @@ async function getEstudianteIdByUsuario(idUsuario: number): Promise<number> {
   return data.id_estudiante;
 }
 
+/** Número de intento que corresponde al registro que se va a insertar. */
+async function getSiguienteIntento(
+  idEstudiante: number,
+  idLeccion: string,
+): Promise<number> {
+  const { data, error } = await supabase
+    .from("resultado")
+    .select("intentos")
+    .eq("id_estudiante", idEstudiante)
+    .eq("id_leccion", idLeccion)
+    .order("intentos", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Error fetching previous intento:", error);
+    throw new Error("No se pudo verificar el intento anterior.");
+  }
+
+  return (data?.intentos ?? 0) + 1;
+}
+
 /**
- * Guarda (o actualiza) el resultado de una lección para el estudiante.
+ * Guarda un nuevo intento de una lección para el estudiante.
  * Devuelve la fila persistida para que la vista pueda mostrarla.
  */
 export async function guardarResultadoEvaluacion({
@@ -51,21 +76,8 @@ export async function guardarResultadoEvaluacion({
   }
 
   const idEstudiante = await getEstudianteIdByUsuario(idUsuario);
+  const intentos = await getSiguienteIntento(idEstudiante, idLeccion);
 
-  const { data: previos, error: previoError } = await supabase
-    .from("resultado")
-    .select("id_leccion_estudiante, intentos")
-    .eq("id_estudiante", idEstudiante)
-    .eq("id_leccion", idLeccion)
-    .order("fecha_realizacion", { ascending: false })
-    .limit(1);
-
-  if (previoError) {
-    console.error("Error fetching previous resultado:", previoError);
-    throw new Error("No se pudo verificar el resultado anterior.");
-  }
-
-  const previo = previos?.[0];
   const payload: ResultadoPayload = {
     id_estudiante: idEstudiante,
     id_leccion: idLeccion,
@@ -74,25 +86,9 @@ export async function guardarResultadoEvaluacion({
     aciertos: resultado.aciertos,
     total_preguntas: resultado.totalPreguntas,
     estado: resultado.aprobado ? "aprobado" : "desaprobado",
-    intentos: (previo?.intentos ?? 0) + 1,
+    intentos,
     completada: true,
   };
-
-  if (previo) {
-    const { data, error } = await supabase
-      .from("resultado")
-      .update(payload)
-      .eq("id_leccion_estudiante", previo.id_leccion_estudiante)
-      .select("*")
-      .single();
-
-    if (error) {
-      console.error("Error updating resultado:", error);
-      throw new Error("No se pudo guardar el resultado de la evaluación.");
-    }
-
-    return data as Resultado;
-  }
 
   const { data, error } = await supabase
     .from("resultado")
