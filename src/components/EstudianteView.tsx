@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertCircle, Award, Check, GraduationCap, RotateCcw } from "lucide-react";
+import { AlertCircle, Award, BookOpen, Check, GraduationCap, RotateCcw, X } from "lucide-react";
 import { HeaderBar } from "./ui";
 import { useAuth } from "../context/AuthContext";
-import { fetchLeccionesActivas } from "../lib/lecciones";
+import { fetchLeccionesActivas, slugifyLeccion } from "../lib/lecciones";
 import { fetchResultadosPorEstudiante } from "../lib/resultados";
 import type { ResultadoEstudianteRow } from "../lib/resultados";
 import type { Leccion } from "../types/database";
@@ -33,6 +33,7 @@ export default function EstudianteView() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [resultados, setResultados] = useState<ResultadoEstudianteRow[]>([]);
   const [resultadosLoading, setResultadosLoading] = useState(true);
+  const [showLessonsModal, setShowLessonsModal] = useState(false);
 
   // Initial state is "loading", so the mount effect never sets state synchronously.
   // Shape mirrors DocenteView: inner async function, all setState calls after await.
@@ -162,9 +163,10 @@ export default function EstudianteView() {
             </div>
           )}
 
-          {loadState === "ready" && lecciones.length > 0 && (
+          {loadState === "ready" && lecciones.length === 1 && (
             <div className="flex flex-col gap-4">
-              {lecciones.map((leccion) => {
+              {(() => {
+                const leccion = lecciones[0];
                 const resultado = resultados.find(
                   (item) => item.idLeccion === leccion.id_leccion,
                 );
@@ -172,10 +174,7 @@ export default function EstudianteView() {
                 const isApproved = resultado?.estado === "aprobado";
 
                 return (
-                  <div
-                    key={leccion.id_leccion}
-                    className="duo-card p-6 md:p-8 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-6 hover:shadow-lg transition-all"
-                  >
+                  <div className="duo-card p-6 md:p-8 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-6 hover:shadow-lg transition-all">
                     <div className="space-y-3 flex-1 text-left">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="bg-[#58cc02] text-white text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded">
@@ -209,7 +208,7 @@ export default function EstudianteView() {
                       <button
                         type="button"
                         onClick={() =>
-                          navigate(`/estudiante/leccion/${leccion.id_leccion}/vocabulario`)
+                          navigate(`/estudiante/leccion/${slugifyLeccion(leccion.titulo)}/vocabulario`)
                         }
                         className={`py-5 px-10 text-xl font-black uppercase tracking-wider rounded-2xl w-full md:w-auto cursor-pointer ${
                           hasResult ? "btn-3d-blue" : "btn-3d-green"
@@ -223,8 +222,121 @@ export default function EstudianteView() {
                     </div>
                   </div>
                 );
-              })}
+              })()}
             </div>
+          )}
+
+          {loadState === "ready" && lecciones.length > 1 && (
+            <>
+              <div className="duo-card p-6 md:p-8 bg-white border-2 border-slate-200 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-6">
+                <div className="space-y-3 flex-1 text-left">
+                  <span className="bg-[#58cc02] text-white text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded">
+                    LECCIONES DE HOY
+                  </span>
+                  <h4 className="text-2xl font-black text-slate-800">
+                    Tienes {lecciones.length} lecciones activas
+                  </h4>
+                  <p className="text-sm text-slate-500 font-semibold max-w-xl">
+                    Elige cuál quieres realizar ahora. Puedes entrar a cualquiera desde la lista.
+                  </p>
+                </div>
+
+                <div className="shrink-0 flex flex-col items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowLessonsModal(true)}
+                    className="py-5 px-10 text-xl font-black uppercase tracking-wider rounded-2xl w-full md:w-auto btn-3d-green cursor-pointer inline-flex items-center justify-center gap-3"
+                  >
+                    <BookOpen className="w-6 h-6" />
+                    Ver lecciones de hoy
+                  </button>
+                  <p className="text-[10px] text-slate-400 font-bold">
+                    Seleccioná una lección para empezar
+                  </p>
+                </div>
+              </div>
+
+              {showLessonsModal && (
+                <div
+                  className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+                  onClick={() => setShowLessonsModal(false)}
+                >
+                  <div
+                    className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[85vh] overflow-hidden border-2 border-slate-200"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="p-5 md:p-6 border-b border-slate-100 flex items-center justify-between gap-3">
+                      <div>
+                        <h3 className="text-xl font-black text-slate-800">Lecciones de hoy</h3>
+                        <p className="text-sm text-slate-500 font-semibold">
+                          Selecciona la lección que quieres realizar.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowLessonsModal(false)}
+                        aria-label="Cerrar"
+                        className="p-2 text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
+                      >
+                        <X className="w-5 h-5" />
+                      </button>
+                    </div>
+
+                    <div className="p-5 md:p-6 space-y-3 overflow-y-auto max-h-[calc(85vh-88px)]">
+                      {lecciones.map((leccion) => {
+                        const resultado = resultados.find(
+                          (item) => item.idLeccion === leccion.id_leccion,
+                        );
+                        const hasResult = !!resultado;
+                        const isApproved = resultado?.estado === "aprobado";
+
+                        return (
+                          <div
+                            key={leccion.id_leccion}
+                            className="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2 mb-1">
+                                <h4 className="text-base font-black text-slate-800 truncate">
+                                  {leccion.titulo}
+                                </h4>
+                                {hasResult && (
+                                  <span
+                                    className={`text-[10px] font-black uppercase px-2 py-0.5 rounded ${
+                                      isApproved
+                                        ? "bg-emerald-100 text-emerald-800"
+                                        : "bg-rose-100 text-rose-700"
+                                    }`}
+                                  >
+                                    Nota {resultado.nota}
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-xs text-slate-400 font-bold">
+                                {formatFechaCreacion(leccion)}
+                              </p>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowLessonsModal(false);
+                                navigate(`/estudiante/leccion/${slugifyLeccion(leccion.titulo)}/vocabulario`);
+                              }}
+                              className={`shrink-0 py-3 px-5 text-sm font-black uppercase tracking-wider rounded-xl cursor-pointer ${
+                                hasResult ? "btn-3d-blue" : "btn-3d-green"
+                              }`}
+                            >
+                              {hasResult ? "Repasar" : "Empezar"}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </div>
 
