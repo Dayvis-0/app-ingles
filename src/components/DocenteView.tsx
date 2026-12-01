@@ -275,9 +275,6 @@ export default function DocenteView() {
             onDelete={handleDelete}
             onToggle={handleToggle}
           />
-        </section>
-
-        <section className="lg:col-span-12 space-y-8">
           <ResultadosEvaluacionPanel
             rows={resultRows}
             loading={resultsLoading}
