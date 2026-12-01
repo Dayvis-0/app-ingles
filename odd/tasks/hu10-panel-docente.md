@@ -51,4 +51,5 @@ HU09 already calculates and stores evaluation results in `resultado`, but teache
 
 - 2026-05-30: Task created. SQL migration already executed in Supabase by user. Implementation started.
 - 2026-05-30: Implemented HU10. `resultados.ts` extended with `EstadoEvaluacionStrategy` registry (OCP), pure `mapResultadoPanelRow`/`seleccionarUltimoIntentoPorAlumnoYLeccion` (SRP/testable), and `IResultadosRepository` + Supabase implementation (DIP). Added `ResultadosEvaluacionPanel` and wired it into `DocenteView`. `pnpm lint` and `pnpm build` green.
+- 2026-05-30: Added student-side results visibility in `EstudianteView` (badge por lección + sección “Tu Progreso Académico de Calificaciones”) and `fetchResultadosPorEstudiante` in `resultados.ts`, following the reference project pattern.
 - Engram mirror pending: Engram tools not available in this runtime.

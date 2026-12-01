@@ -362,3 +362,84 @@ export async function fetchResultadosPorDocente(
 }
 
 export const NOTA_MINIMA_APROBACION = NOTA_APROBATORIA;
+
+// ---------------------------------------------------------------------------
+// HU10 - Vista del estudiante: historial de resultados propios
+// ---------------------------------------------------------------------------
+
+export interface ResultadoEstudianteRow {
+  idResultado: number;
+  idLeccion: string;
+  tituloLeccion: string;
+  nota: number;
+  aciertos: number;
+  totalPreguntas: number;
+  estado: EstadoResultado;
+  estadoLabel: string;
+  fechaRealizacion: string;
+  fechaFormateada: string;
+  intentos: number;
+}
+
+type ResultadoEstudianteRaw = Resultado & {
+  leccion:
+    | { titulo: string | null }
+    | { titulo: string | null }[]
+    | null;
+};
+
+export async function fetchResultadosPorEstudiante(
+  idUsuario: number,
+): Promise<ResultadoEstudianteRow[]> {
+  const idEstudiante = await getEstudianteIdByUsuario(idUsuario);
+
+  const { data, error } = await supabase
+    .from("resultado")
+    .select(
+      "id_leccion_estudiante, id_estudiante, id_leccion, fecha_realizacion, nota_obtenida, aciertos, total_preguntas, estado, intentos, completada, leccion(titulo)",
+    )
+    .eq("id_estudiante", idEstudiante)
+    .order("fecha_realizacion", { ascending: false });
+
+  if (error) {
+    console.error("Error fetching resultados for estudiante:", error);
+    throw new Error("No se pudieron cargar tus resultados de evaluación.");
+  }
+
+  const rawRows: ResultadoPanelRaw[] = (
+    (data ?? []) as ResultadoEstudianteRaw[]
+  ).map((row) => {
+    const leccion = firstOrSelf(row.leccion);
+    return {
+      id_leccion_estudiante: row.id_leccion_estudiante,
+      id_estudiante: row.id_estudiante,
+      id_leccion: row.id_leccion,
+      fecha_realizacion: row.fecha_realizacion,
+      nota_obtenida: Number(row.nota_obtenida),
+      aciertos: row.aciertos,
+      total_preguntas: row.total_preguntas,
+      estado: row.estado,
+      intentos: row.intentos,
+      nombre_estudiante: "",
+      titulo_leccion: leccion?.titulo?.trim() || row.id_leccion,
+    };
+  });
+
+  return seleccionarUltimoIntentoPorAlumnoYLeccion(rawRows).map((row) => {
+    const strategy = getEstadoEvaluacionStrategy(row.estado);
+    const nota = Number(row.nota_obtenida);
+    return {
+      idResultado: row.id_leccion_estudiante,
+      idLeccion: row.id_leccion,
+      tituloLeccion: row.titulo_leccion,
+      nota: Number.isFinite(nota) ? nota : 0,
+      aciertos: row.aciertos,
+      totalPreguntas: row.total_preguntas,
+      estado: row.estado,
+      estadoLabel: strategy.label,
+      fechaRealizacion: row.fecha_realizacion,
+      fechaFormateada: formatFechaResultado(row.fecha_realizacion),
+      intentos: row.intentos,
+    };
+  });
+}

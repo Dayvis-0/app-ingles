@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertCircle, GraduationCap, RotateCcw } from "lucide-react";
+import { AlertCircle, Award, Check, GraduationCap, RotateCcw } from "lucide-react";
 import { HeaderBar } from "./ui";
 import { useAuth } from "../context/AuthContext";
 import { fetchLeccionesActivas } from "../lib/lecciones";
+import { fetchResultadosPorEstudiante } from "../lib/resultados";
+import type { ResultadoEstudianteRow } from "../lib/resultados";
 import type { Leccion } from "../types/database";
 
 type LoadState = "loading" | "error" | "ready";
@@ -29,35 +31,49 @@ export default function EstudianteView() {
   const [lecciones, setLecciones] = useState<Leccion[]>([]);
   const [loadState, setLoadState] = useState<LoadState>("loading");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [resultados, setResultados] = useState<ResultadoEstudianteRow[]>([]);
+  const [resultadosLoading, setResultadosLoading] = useState(true);
 
   // Initial state is "loading", so the mount effect never sets state synchronously.
   // Shape mirrors DocenteView: inner async function, all setState calls after await.
   useEffect(() => {
     let isMounted = true;
 
-    async function loadLecciones() {
-      try {
-        const data = await fetchLeccionesActivas();
-        if (!isMounted) return;
-        setLecciones(data);
+    async function loadData() {
+      const [leccionesResult, resultadosResult] = await Promise.allSettled([
+        fetchLeccionesActivas(),
+        user ? fetchResultadosPorEstudiante(user.idUsuario) : Promise.resolve([]),
+      ]);
+
+      if (!isMounted) return;
+
+      if (leccionesResult.status === "fulfilled") {
+        setLecciones(leccionesResult.value);
         setLoadState("ready");
-      } catch (error) {
-        if (!isMounted) return;
+      } else {
         setErrorMessage(
-          error instanceof Error
-            ? error.message
+          leccionesResult.reason instanceof Error
+            ? leccionesResult.reason.message
             : "Ocurrió un error inesperado al cargar las lecciones.",
         );
         setLoadState("error");
       }
+
+      if (resultadosResult.status === "fulfilled") {
+        setResultados(resultadosResult.value);
+      } else {
+        console.error("Error al cargar resultados del estudiante:", resultadosResult.reason);
+        setResultados([]);
+      }
+      setResultadosLoading(false);
     }
 
-    void loadLecciones();
+    void loadData();
 
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [user]);
 
   const handleRetry = () => {
     setLoadState("loading");
@@ -148,39 +164,149 @@ export default function EstudianteView() {
 
           {loadState === "ready" && lecciones.length > 0 && (
             <div className="flex flex-col gap-4">
-              {lecciones.map((leccion) => (
-                <div
-                  key={leccion.id_leccion}
-                  className="duo-card p-6 md:p-8 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-6 hover:shadow-lg transition-all"
-                >
-                  <div className="space-y-3 flex-1 text-left">
-                    <span className="bg-[#58cc02] text-white text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded">
-                      LECCIÓN ACTIVA
-                    </span>
-                    <h4 className="text-2xl font-black text-slate-800">{leccion.titulo}</h4>
-                    <p className="text-xs text-slate-400 font-bold">
-                      {formatFechaCreacion(leccion)}
-                    </p>
-                  </div>
+              {lecciones.map((leccion) => {
+                const resultado = resultados.find(
+                  (item) => item.idLeccion === leccion.id_leccion,
+                );
+                const hasResult = !!resultado;
+                const isApproved = resultado?.estado === "aprobado";
 
-                  <div className="shrink-0 flex flex-col items-center justify-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        navigate(`/estudiante/leccion/${leccion.id_leccion}/vocabulario`)
-                      }
-                      className="py-5 px-10 text-xl font-black uppercase tracking-wider rounded-2xl w-full md:w-auto btn-3d-green cursor-pointer"
-                    >
-                      EMPEZAR LECCIÓN
-                    </button>
-                    <p className="text-[10px] text-slate-400 font-bold">
-                      Recorrido guiado de 5 etapas
-                    </p>
+                return (
+                  <div
+                    key={leccion.id_leccion}
+                    className="duo-card p-6 md:p-8 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-6 hover:shadow-lg transition-all"
+                  >
+                    <div className="space-y-3 flex-1 text-left">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="bg-[#58cc02] text-white text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded">
+                          LECCIÓN ACTIVA
+                        </span>
+                        {hasResult && (
+                          <span
+                            className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded flex items-center gap-1.5 ${
+                              isApproved
+                                ? "bg-emerald-100 text-emerald-800"
+                                : "bg-rose-100 text-rose-700"
+                            }`}
+                          >
+                            <Check className="w-3.5 h-3.5 stroke-[3px]" />
+                            {isApproved ? "APROBADO" : "DESAPROBADO"} (Nota {resultado.nota})
+                          </span>
+                        )}
+                      </div>
+                      <h4 className="text-2xl font-black text-slate-800">{leccion.titulo}</h4>
+                      <p className="text-xs text-slate-400 font-bold">
+                        {formatFechaCreacion(leccion)}
+                      </p>
+                      {hasResult && (
+                        <p className="text-xs text-slate-500 font-semibold">
+                          Último intento: {resultado.aciertos}/{resultado.totalPreguntas} aciertos · {resultado.fechaFormateada}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="shrink-0 flex flex-col items-center justify-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigate(`/estudiante/leccion/${leccion.id_leccion}/vocabulario`)
+                        }
+                        className={`py-5 px-10 text-xl font-black uppercase tracking-wider rounded-2xl w-full md:w-auto cursor-pointer ${
+                          hasResult ? "btn-3d-blue" : "btn-3d-green"
+                        }`}
+                      >
+                        {hasResult ? "REPASAR LECCIÓN" : "EMPEZAR LECCIÓN"}
+                      </button>
+                      <p className="text-[10px] text-slate-400 font-bold">
+                        Recorrido guiado de 5 etapas
+                      </p>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
+        </div>
+
+        <div>
+          <h5 className="text-xs uppercase font-extrabold tracking-widest text-slate-400 mb-3">
+            Tu Progreso Académico de Calificaciones
+          </h5>
+
+          <div className="bg-white duo-card p-6 shadow-sm">
+            {resultadosLoading ? (
+              <div className="animate-pulse text-center py-6">
+                <div className="w-10 h-10 bg-slate-200 rounded-full mx-auto mb-2" />
+                <div className="h-4 bg-slate-200 rounded w-48 mx-auto" />
+              </div>
+            ) : resultados.length === 0 ? (
+              <div className="text-center py-6 text-slate-400">
+                <Award className="w-10 h-10 text-slate-300 mx-auto mb-2" />
+                <p className="text-xs font-bold">Aún no has completado evaluaciones.</p>
+                <p className="text-[10px] mt-0.5">
+                  Las calificaciones de tus exámenes aparecerán aquí.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                <div className="flex flex-wrap gap-4 items-center">
+                  {resultados.map((resultado, index) => {
+                    const isApproved = resultado.estado === "aprobado";
+                    return (
+                      <div
+                        key={resultado.idResultado}
+                        className={`w-14 h-14 rounded-full flex flex-col items-center justify-center border-b-4 transition-transform hover:scale-105 ${
+                          isApproved
+                            ? "bg-emerald-100 border-emerald-500 text-emerald-800"
+                            : "bg-red-100 border-red-500 text-red-800"
+                        }`}
+                        title={`${resultado.tituloLeccion} - Nota: ${resultado.nota}`}
+                      >
+                        <span className="text-[10px] uppercase font-bold text-slate-400 tracking-tighter block leading-none">
+                          Nº {index + 1}
+                        </span>
+                        <span className="text-base font-black leading-none mt-1">
+                          {resultado.nota}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="border-t border-slate-100 pt-4 space-y-2">
+                  <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+                    Historial Detallado
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {resultados.map((resultado) => (
+                      <div
+                        key={resultado.idResultado}
+                        className="p-3 border border-slate-100 rounded-xl bg-slate-50 flex items-center justify-between text-xs"
+                      >
+                        <div className="min-w-0 pr-2">
+                          <p className="font-extrabold text-slate-700 truncate">
+                            {resultado.tituloLeccion}
+                          </p>
+                          <p className="text-[10px] text-slate-400">
+                            {resultado.fechaFormateada} · {resultado.aciertos}/{resultado.totalPreguntas} aciertos
+                          </p>
+                        </div>
+                        <span
+                          className={`font-black uppercase px-2 py-0.5 rounded text-[10px] ${
+                            resultado.estado === "aprobado"
+                              ? "bg-emerald-100 text-emerald-800"
+                              : "bg-red-100 text-red-800"
+                          }`}
+                        >
+                          Nota {resultado.nota}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </main>
     </div>
