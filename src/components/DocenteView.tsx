@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { HeaderBar } from "./ui";
-import { LessonForm, LessonList } from "./docente";
+import { LessonForm, LessonList, ResultadosEvaluacionPanel } from "./docente";
 import type { LeccionConContenido, LeccionInput } from "../lib/lecciones";
 import {
   deleteLeccion,
@@ -11,6 +11,8 @@ import {
   saveLeccion,
   toggleLeccionEstado,
 } from "../lib/lecciones";
+import { fetchResultadosPorDocente } from "../lib/resultados";
+import type { ResultadoPanelRow } from "../lib/resultados";
 
 export default function DocenteView() {
   const { user, logout } = useAuth();
@@ -21,6 +23,9 @@ export default function DocenteView() {
   const [editingLesson, setEditingLesson] = useState<LeccionConContenido | null>(null);
   const [docenteError, setDocenteError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [resultRows, setResultRows] = useState<ResultadoPanelRow[]>([]);
+  const [resultsLoading, setResultsLoading] = useState(true);
+  const [resultsError, setResultsError] = useState<string | null>(null);
 
   // Load teacher record and lessons together
   useEffect(() => {
@@ -43,11 +48,38 @@ export default function DocenteView() {
 
         setDocenteId(resolvedId);
 
-        const data = await fetchLecciones(resolvedId);
-        if (isMounted) {
-          setLessons(data);
-          setLoading(false);
+        const [lessonsResult, resultsResult] = await Promise.allSettled([
+          fetchLecciones(resolvedId),
+          fetchResultadosPorDocente(resolvedId),
+        ]);
+
+        if (!isMounted) return;
+
+        if (lessonsResult.status === "fulfilled") {
+          setLessons(lessonsResult.value);
+        } else {
+          console.error("Error al cargar lecciones:", lessonsResult.reason);
+          setDocenteError(
+            lessonsResult.reason instanceof Error
+              ? lessonsResult.reason.message
+              : "No se pudieron cargar las lecciones.",
+          );
         }
+
+        if (resultsResult.status === "fulfilled") {
+          setResultRows(resultsResult.value);
+          setResultsError(null);
+        } else {
+          console.error("Error al cargar resultados:", resultsResult.reason);
+          setResultsError(
+            resultsResult.reason instanceof Error
+              ? resultsResult.reason.message
+              : "No se pudieron cargar los resultados de evaluación.",
+          );
+        }
+
+        setLoading(false);
+        setResultsLoading(false);
       } catch (err) {
         console.error("Error al inicializar datos del docente:", err);
         if (isMounted) {
@@ -57,6 +89,7 @@ export default function DocenteView() {
               : "No se pudieron cargar los datos del docente.",
           );
           setLoading(false);
+          setResultsLoading(false);
         }
       }
     }
@@ -241,6 +274,14 @@ export default function DocenteView() {
             onEdit={handleEdit}
             onDelete={handleDelete}
             onToggle={handleToggle}
+          />
+        </section>
+
+        <section className="lg:col-span-12 space-y-8">
+          <ResultadosEvaluacionPanel
+            rows={resultRows}
+            loading={resultsLoading}
+            error={resultsError}
           />
         </section>
       </main>
