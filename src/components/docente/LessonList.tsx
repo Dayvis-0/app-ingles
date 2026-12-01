@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BookOpen, AlertCircle, Edit3, Trash2 } from "lucide-react";
+import { AlertCircle, BookOpen, Edit3, Power, Trash2 } from "lucide-react";
 import type { LeccionConContenido } from "../../lib/lecciones";
 import { ModalConfirm } from "../ui";
 
@@ -20,6 +20,12 @@ export default function LessonList({
 }: LessonListProps) {
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [toggleTarget, setToggleTarget] = useState<{
+    id: string;
+    titulo: string;
+    currentStatus: boolean;
+  } | null>(null);
+  const [isToggling, setIsToggling] = useState(false);
 
   const confirmDelete = async () => {
     if (!deleteTargetId || isDeleting) return;
@@ -29,6 +35,17 @@ export default function LessonList({
     } finally {
       setIsDeleting(false);
       setDeleteTargetId(null);
+    }
+  };
+
+  const confirmToggle = async () => {
+    if (!toggleTarget || isToggling) return;
+    setIsToggling(true);
+    try {
+      await onToggle(toggleTarget.id, toggleTarget.currentStatus);
+    } finally {
+      setIsToggling(false);
+      setToggleTarget(null);
     }
   };
 
@@ -82,18 +99,23 @@ export default function LessonList({
                 <div className="flex items-center gap-4 min-w-0 flex-1">
                   <button
                     type="button"
-                    onClick={() => onToggle(les.id_leccion, les.estado_activo)}
-                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                      isActive ? "bg-emerald-500" : "bg-slate-200"
+                    onClick={() =>
+                      setToggleTarget({
+                        id: les.id_leccion,
+                        titulo: les.titulo,
+                        currentStatus: les.estado_activo,
+                      })
+                    }
+                    className={`shrink-0 inline-flex items-center gap-2 px-3 py-2 rounded-xl border-2 text-xs font-black uppercase tracking-wide transition-colors cursor-pointer active:scale-95 ${
+                      isActive
+                        ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                        : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
                     }`}
-                    title={isActive ? "Desactivar lección" : "Activar lección"}
-                    aria-label={isActive ? "Desactivar lección" : "Activar lección"}
+                    title={isActive ? "Desactivar lección" : "Activar lección para hoy"}
+                    aria-label={isActive ? "Desactivar lección" : "Activar lección para hoy"}
                   >
-                    <span
-                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
-                        isActive ? "translate-x-5" : "translate-x-0"
-                      }`}
-                    />
+                    <Power className="w-4 h-4" />
+                    {isActive ? "Activa" : "Activar"}
                   </button>
 
                   <div className="min-w-0 flex-1">
@@ -168,6 +190,28 @@ export default function LessonList({
         confirmLoading={isDeleting}
         onConfirm={confirmDelete}
         onCancel={() => setDeleteTargetId(null)}
+      />
+
+      <ModalConfirm
+        isOpen={toggleTarget !== null}
+        title={
+          toggleTarget?.currentStatus
+            ? "Desactivar lección"
+            : "Activar lección para hoy"
+        }
+        message={
+          toggleTarget?.currentStatus
+            ? `¿Quieres desactivar la lección "${toggleTarget.titulo}"? Los estudiantes dejarán de verla como activa.`
+            : `¿Quieres activar la lección "${toggleTarget?.titulo ?? ""}" para hoy? Los estudiantes podrán verla como lección activa.`
+        }
+        confirmText={
+          toggleTarget?.currentStatus ? "Sí, desactivar" : "Sí, activar para hoy"
+        }
+        cancelText="Cancelar"
+        variant={toggleTarget?.currentStatus ? "warning" : "info"}
+        confirmLoading={isToggling}
+        onConfirm={confirmToggle}
+        onCancel={() => setToggleTarget(null)}
       />
     </div>
   );

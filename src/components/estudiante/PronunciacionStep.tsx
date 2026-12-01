@@ -252,7 +252,7 @@ function PracticaFrase({
           <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
           <p className="text-xs font-bold text-left">
             Tu navegador no soporta el reconocimiento de voz. Probá con Chrome,
-            Edge o Safari; mientras tanto podés practicar escribiendo la frase.
+            Edge o Safari; mientras tanto puedes practicar escribiendo la frase.
           </p>
         </div>
       )}
@@ -314,7 +314,7 @@ function PracticaFrase({
             </>
           ) : (
             <p className="text-xs font-bold text-slate-500">
-              Tocá el micrófono y leé la frase en voz alta.
+              Toca el micrófono y lee la frase en voz alta.
             </p>
           )}
         </div>

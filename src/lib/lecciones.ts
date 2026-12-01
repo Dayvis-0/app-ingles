@@ -106,6 +106,19 @@ function normalizeTitulo(titulo: string): string {
   return value;
 }
 
+/** Creates a URL-safe slug from a lesson title for student routes. */
+export function slugifyLeccion(titulo: string): string {
+  const slug = titulo
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+
+  return slug || "leccion";
+}
+
 function newLeccionId(): string {
   const uuid =
     typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -664,8 +677,8 @@ export async function fetchLeccionesActivas(): Promise<Leccion[]> {
 }
 
 /**
- * Obtiene una lección activa por su ID junto con su vocabulario y gramática
- * para el recorrido guiado de 5 etapas (HU06 - Jhermy).
+ * Obtiene una lección activa por ID o por slug de título.
+ * Permite URLs legibles en la vista de estudiante.
  */
 export async function fetchLeccionById(
   idLeccion: string,
@@ -682,11 +695,29 @@ export async function fetchLeccionById(
     throw new Error("No se pudo cargar la lección seleccionada.");
   }
 
-  if (!data) {
-    return null;
+  if (data) {
+    const [hydrated] = await hydrateLeccionesContenido([data as Leccion]);
+    return hydrated ?? null;
   }
 
-  const [hydrated] = await hydrateLeccionesContenido([data as Leccion]);
+  // Fallback: resolve URL slug to an active lesson.
+  const { data: activeLessons, error: activeError } = await supabase
+    .from(TABLE)
+    .select("*")
+    .eq("estado_activo", true);
+
+  if (activeError) {
+    console.error("Error fetching lecciones for slug resolution:", activeError);
+    throw new Error("No se pudo cargar la lección seleccionada.");
+  }
+
+  const match = (activeLessons ?? []).find(
+    (lesson) => slugifyLeccion(lesson.titulo) === idLeccion,
+  );
+
+  if (!match) return null;
+
+  const [hydrated] = await hydrateLeccionesContenido([match as Leccion]);
   return hydrated ?? null;
 }
 

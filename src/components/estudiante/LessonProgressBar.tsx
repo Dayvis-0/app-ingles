@@ -17,64 +17,35 @@ export default function LessonProgressBar({
   const totalSteps = ETAPAS_LECCION.length;
   const safeIndex = Math.max(0, Math.min(currentStepIndex, totalSteps - 1));
   const currentStep = ETAPAS_LECCION[safeIndex];
-  const progressPercent = Math.round(((safeIndex + 1) / totalSteps) * 100);
 
   return (
     <header className="sticky top-0 z-20 bg-white border-b-2 border-slate-200 shadow-xs">
-      <div className="max-w-5xl w-full mx-auto px-3 py-3 md:px-8 space-y-2.5">
-        {/* Top bar: back button, lesson title, "Etapa X de 5" indicator & percentage */}
-        <div className="flex items-center justify-between gap-2 md:gap-4">
-          <div className="flex items-center gap-2 min-w-0 flex-1">
-            <button
-              type="button"
-              onClick={onBackToMenu}
-              aria-label="Volver a mis lecciones"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs md:text-sm font-black text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition-colors cursor-pointer shrink-0"
+      <div className="max-w-5xl w-full mx-auto px-3 py-3 md:px-8 space-y-3">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onBackToMenu}
+            aria-label="Volver a mis lecciones"
+            className="inline-flex items-center justify-center w-10 h-10 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition-colors cursor-pointer shrink-0"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+
+          <div className="min-w-0 flex-1">
+            <p
+              className="text-base md:text-lg font-black text-slate-800 truncate"
+              title={lessonTitle}
             >
-              <ArrowLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Volver</span>
-            </button>
-
-            <div className="min-w-0">
-              <p
-                className="text-xs md:text-sm font-black text-slate-800 truncate"
-                title={lessonTitle}
-              >
-                {lessonTitle}
-              </p>
-              <p className="text-[11px] font-bold text-[#1cb0f6] sm:hidden truncate">
-                {currentStep.label}
-              </p>
-            </div>
+              {lessonTitle}
+            </p>
+            <p className="text-xs font-bold text-[#1cb0f6] truncate">
+              {currentStep.label}
+            </p>
           </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="bg-sky-100 text-[#1cb0f6] font-black text-xs md:text-sm px-3 py-1 rounded-full">
-              Etapa {safeIndex + 1} de {totalSteps}
-            </span>
-            <span className="bg-emerald-100 text-emerald-700 font-black text-xs px-2.5 py-1 rounded-full">
-              {progressPercent}%
-            </span>
-          </div>
-        </div>
-
-        {/* Continuous progress bar (always visible on mobile & desktop) */}
-        <div
-          role="progressbar"
-          aria-valuenow={progressPercent}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label={`Progreso de la lección: Etapa ${safeIndex + 1} de ${totalSteps}`}
-          className="w-full h-3 bg-slate-200 rounded-full overflow-hidden"
-        >
-          <div
-            className="h-full bg-gradient-to-r from-[#58cc02] to-[#46a302] transition-all duration-300 rounded-full"
-            style={{ width: `${progressPercent}%` }}
-          />
         </div>
 
         {/* 5-step interactive stepper */}
-        <nav aria-label="Etapas de la lección" className="grid grid-cols-5 gap-1.5 pt-1">
+        <nav aria-label="Etapas de la lección" className="grid grid-cols-5 gap-1.5">
           {ETAPAS_LECCION.map((step, i) => {
             const isCompleted = i < safeIndex;
             const isActive = i === safeIndex;

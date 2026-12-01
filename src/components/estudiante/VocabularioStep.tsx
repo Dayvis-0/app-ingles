@@ -29,7 +29,7 @@ export default function VocabularioStep({
           Aprende la Pronunciación Clave
         </h1>
         <p className="text-sm text-slate-500 font-medium">
-          Tocá cada tarjeta para escuchar la pronunciación en inglés.
+          Toca cada tarjeta para escuchar la pronunciación en inglés.
         </p>
         {total > 0 && (
           <span
@@ -155,7 +155,7 @@ export default function VocabularioStep({
             </p>
             <p className="text-[11px] font-bold mt-0.5 text-slate-600">
               {completado
-                ? `Escuchaste las ${total} palabras. Ya podés continuar con la gramática.`
+                ? `Escuchaste las ${total} palabras. Ya puedes continuar con la gramática.`
                 : `Te faltan ${faltantes} palabra(s) por escuchar.`}
             </p>
           </div>
