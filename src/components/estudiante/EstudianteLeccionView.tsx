@@ -270,7 +270,7 @@ export default function EstudianteLeccionView() {
                 <span className="text-slate-800 font-extrabold">
                   {leccion.titulo}
                 </span>
-                . Podés repasar cualquier etapa o volver a tu lista de lecciones.
+                . Puedes repasar cualquier etapa o volver a tu lista de lecciones.
               </p>
             </div>
 
@@ -445,7 +445,7 @@ export default function EstudianteLeccionView() {
                         </span>
                       ) : (
                         <span className="text-xs text-slate-400 font-bold">
-                          Tocá o pasá el cursor sobre una palabra para ver su rol gramatical.
+                          Toca o pasa el cursor sobre una palabra para ver su rol gramatical.
                         </span>
                       )}
                     </div>
@@ -554,7 +554,7 @@ export default function EstudianteLeccionView() {
       <ModalConfirm
         isOpen={showExitConfirm}
         title="Salir del recorrido"
-        message="¿Seguro que querés salir? Vas a perder tu avance en esta lección."
+        message="¿Seguro que quieres salir? Vas a perder tu avance en esta lección."
         confirmText="Sí, salir"
         cancelText="Seguir practicando"
         variant="warning"

@@ -130,7 +130,7 @@ export default function ConstruccionStep({
             </p>
             <p className="text-[11px] font-bold mt-0.5 text-slate-600">
               {completado
-                ? `Armaste las ${total} oraciones correctamente. Ya podés continuar con la pronunciación.`
+                ? `Armaste las ${total} oraciones correctamente. Ya puedes continuar con la pronunciación.`
                 : `Te faltan ${total - resueltas} oración(es) por resolver.`}
             </p>
           </div>
@@ -278,7 +278,7 @@ function EjercicioOracion({
           <div className="min-h-[58px] p-3 border-2 border-dashed border-slate-200 flex flex-wrap gap-1.5 items-center bg-slate-50/50 rounded-xl">
             {elegidas.length === 0 ? (
               <span className="text-xs font-bold text-slate-400 italic">
-                Tocá las palabras de abajo para ordenar la frase...
+                Toca las palabras de abajo para ordenar la frase...
               </span>
             ) : (
               elegidas.map((palabra, idx) => (

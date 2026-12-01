@@ -79,7 +79,7 @@ export default function EvaluacionStep({
           </h2>
           <p className="text-sm font-semibold text-slate-500 max-w-md mx-auto">
             El docente puede cargarlas desde el formulario de la lección. Por
-            ahora podés finalizar el recorrido sin nota.
+            ahora puedes finalizar el recorrido sin nota.
           </p>
           <button
             type="button"
@@ -143,7 +143,7 @@ export default function EvaluacionStep({
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="w-4 h-4 mt-0.5 text-emerald-500 shrink-0" />
-              Al final obtenés tu nota de 0 a {NOTA_MAXIMA}.
+              Al final obtienes tu nota de 0 a {NOTA_MAXIMA}.
             </li>
           </ul>
 
@@ -200,7 +200,7 @@ export default function EvaluacionStep({
           ETAPA 5 DE 5 · EVALUACIÓN FINAL
         </span>
         <h1 className="text-2xl md:text-3xl font-black text-slate-800">
-          Elegí la Alternativa Correcta
+          Elige la Alternativa Correcta
         </h1>
         <div className="flex items-center justify-center gap-2">
           <span className="bg-sky-100 text-[#1cb0f6] font-black text-xs px-3 py-1 rounded-full">
@@ -236,7 +236,7 @@ export default function EvaluacionStep({
         </div>
 
         <fieldset className="space-y-2.5">
-          <legend className="sr-only">Elegí una alternativa</legend>
+          <legend className="sr-only">Elige una alternativa</legend>
           {alternativas.map(({ letra, texto }) => {
             const isSelected = seleccion === letra;
             const isCorrect = letra === preguntaActual.respuesta_correcta;
