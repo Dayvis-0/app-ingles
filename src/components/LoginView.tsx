@@ -6,8 +6,8 @@ import { useAuth } from "../context/AuthContext";
 type FieldErrors = { username?: string; password?: string };
 
 /**
- * LoginView — autentica contra la tabla usuario (nombre_usuario + contrasena)
- * y resuelve el rol por pertenencia a docente / estudiante.
+ * LoginView — autentica con Supabase Auth usando nombre de usuario.
+ * El frontend traduce usuario -> email via RPC y resuelve el rol por docente/estudiante.
  * Estilo visual: tarjeta Duolingo del proyecto original (duo-card + btn-3d-green).
  */
 export default function LoginView() {

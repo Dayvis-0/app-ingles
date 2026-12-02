@@ -6,8 +6,18 @@ import EstudianteView from "./components/EstudianteView";
 import { EstudianteLeccionView } from "./components/estudiante";
 import ProtectedRoute from "./components/ProtectedRoute";
 
+function LoadingScreen() {
+  return (
+    <div className="min-h-screen flex items-center justify-center text-slate-400 font-bold">
+      Cargando...
+    </div>
+  );
+}
+
 function LoginRedirect() {
-  const { user, role } = useAuth();
+  const { user, role, loading } = useAuth();
+
+  if (loading) return <LoadingScreen />;
 
   if (!user) {
     return <LoginView />;
@@ -25,7 +35,9 @@ function LoginRedirect() {
 }
 
 function RootRedirect() {
-  const { user, role } = useAuth();
+  const { user, role, loading } = useAuth();
+
+  if (loading) return <LoadingScreen />;
 
   if (!user) {
     return <Navigate to="/login" replace />;

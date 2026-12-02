@@ -7,9 +7,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { signInWithCredentials, type AuthRole, type AuthUser } from "../lib/auth";
-
-const STORAGE_KEY = "unajma_current_user";
+import { supabase } from "../lib/supabase";
+import {
+  getCurrentSessionResult,
+  signInWithCredentials,
+  signOut as supabaseSignOut,
+  type AuthRole,
+  type AuthUser,
+} from "../lib/auth";
 
 type StoredSession = {
   user: AuthUser;
@@ -24,87 +29,117 @@ type LoginOutcome = {
 type AuthContextValue = {
   user: AuthUser | null;
   role: AuthRole | null;
+  loading: boolean;
   login: (username: string, password: string) => Promise<LoginOutcome>;
-  logout: () => void;
+  logout: () => Promise<void>;
 };
 
 /* eslint-disable react-refresh/only-export-components -- provider and hook intentionally live in one context file */
 const AuthContext = createContext<AuthContextValue | null>(null);
-
-function readStoredSession(): StoredSession | null {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<StoredSession>;
-    if (
-      parsed &&
-      typeof parsed.user === "object" &&
-      parsed.user !== null &&
-      (parsed.role === "docente" || parsed.role === "estudiante")
-    ) {
-      return parsed as StoredSession;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-function persistSession(session: StoredSession | null): void {
-  if (session) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
-  } else {
-    localStorage.removeItem(STORAGE_KEY);
-  }
-}
 
 type AuthProviderProps = {
   children: ReactNode;
 };
 
 export function AuthProvider({ children }: AuthProviderProps) {
-  const [session, setSession] = useState<StoredSession | null>(() =>
-    readStoredSession(),
-  );
+  const [session, setSession] = useState<StoredSession | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Restore an existing session on first mount (state initializer already
-    // read it; persist once to normalize corrupt values to nothing).
-    persistSession(session);
-  }, [session]);
+    let cancelled = false;
+
+    async function restoreSession() {
+      try {
+        const result = await getCurrentSessionResult();
+        if (!cancelled) {
+          setSession(result);
+        }
+      } catch (error) {
+        console.error("Error restoring auth session:", error);
+        if (!cancelled) {
+          setSession(null);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void restoreSession();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (cancelled) return;
+
+      if (event === "SIGNED_OUT") {
+        setSession(null);
+        setLoading(false);
+        return;
+      }
+
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
+        void (async () => {
+          try {
+            const result = await getCurrentSessionResult();
+            if (!cancelled) setSession(result);
+          } catch (error) {
+            console.error("Error refreshing auth session:", error);
+            if (!cancelled) setSession(null);
+          } finally {
+            if (!cancelled) setLoading(false);
+          }
+        })();
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      subscription.unsubscribe();
+    };
+  }, []);
 
   const login = useCallback(
     async (username: string, password: string): Promise<LoginOutcome> => {
       try {
         const result = await signInWithCredentials(username, password);
         if (!result) {
-          return { ok: false, message: "Wrong username or password. Try again." };
+          return {
+            ok: false,
+            message: "Usuario o contraseña incorrectos.",
+          };
         }
-        persistSession(result);
         setSession(result);
         return { ok: true };
       } catch (error) {
         const detail =
-          error instanceof Error ? error.message : "Unexpected error.";
-        return { ok: false, message: `Could not sign in: ${detail}` };
+          error instanceof Error ? error.message : "Error inesperado.";
+        return { ok: false, message: `No se pudo iniciar sesión: ${detail}` };
       }
     },
     [],
   );
 
-  const logout = useCallback(() => {
-    persistSession(null);
-    setSession(null);
+  const logout = useCallback(async () => {
+    try {
+      await supabaseSignOut();
+    } catch (error) {
+      console.error("Error signing out:", error);
+    } finally {
+      setSession(null);
+    }
   }, []);
 
   const value = useMemo<AuthContextValue>(
     () => ({
       user: session?.user ?? null,
       role: session?.role ?? null,
+      loading,
       login,
       logout,
     }),
-    [session, login, logout],
+    [session, loading, login, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

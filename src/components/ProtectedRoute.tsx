@@ -7,14 +7,21 @@ type ProtectedRouteProps = {
 };
 
 export default function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
-  const { user, role } = useAuth();
+  const { user, role, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-slate-400 font-bold">
+        Cargando...
+      </div>
+    );
+  }
 
   if (!user) {
     return <Navigate to="/login" replace />;
   }
 
   if (allowedRoles && role && !allowedRoles.includes(role)) {
-    // Redirect to appropriate home based on role
     if (role === "docente") {
       return <Navigate to="/docente" replace />;
     }
