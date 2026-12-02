@@ -59,10 +59,10 @@ export default function LoginView() {
 
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 bg-emerald-100 text-emerald-800 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest mb-3">
-            I.E. Manuel Vivanco Altamirano
+            UNAJMA · I.E. Manuel Vivanco Altamirano
           </div>
           <h1 className="text-2xl font-black tracking-tight text-[#3c3c3c]">
-            Learn English
+            Refuerzo de Inglés
           </h1>
         </div>
 
@@ -132,7 +132,7 @@ export default function LoginView() {
         </form>
 
         <div className="mt-8 text-center text-xs font-bold text-gray-400 uppercase tracking-widest">
-          UNAJMA
+          Plataforma educativa
         </div>
 
       </div>
