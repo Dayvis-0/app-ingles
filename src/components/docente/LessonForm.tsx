@@ -33,55 +33,202 @@ interface LessonFormProps {
   isSaving: boolean;
 }
 
-const GRAMMAR_PRESETS: Array<{
+type LessonTemplate = {
   name: string;
   titulo: string;
-  desc: string;
-  formula: string;
-  columnas: GramaticaColumna[];
-}> = [
+  vocabulario: VocabularioItem[];
+  gramatica: {
+    titulo: string;
+    desc: string;
+    formula: string;
+    columnas: GramaticaColumna[];
+    ejemplo: string;
+    roles: string[];
+  };
+  oraciones: OracionItem[];
+  pronunciaciones: PronunciacionItem[];
+  preguntas: PreguntaItem[];
+};
+
+const LESSON_TEMPLATES: LessonTemplate[] = [
   {
     name: "⚡ Present Simple",
-    titulo: "PRESENT SIMPLE",
-    desc: "Rutinas y hechos generales",
-    formula: "Subject + Verb (-s/-es) + Complement",
-    columnas: [
-      { titulo: "I / You / We / They", verbo: "play / work", nota: "Verbo base" },
-      { titulo: "He / She / It", verbo: "plays / works", nota: "Agregar -s o -es" },
-      { titulo: "Fórmula General", verbo: "S + V + C", nota: "Ej: She likes pizza" },
+    titulo: "Present Simple - Rutinas Diarias",
+    vocabulario: [
+      { ingles: "wake up", espanol: "despertarse", categoria: "Verbo" },
+      { ingles: "eat", espanol: "comer", categoria: "Verbo" },
+      { ingles: "study", espanol: "estudiar", categoria: "Verbo" },
+      { ingles: "work", espanol: "trabajar", categoria: "Verbo" },
+      { ingles: "sleep", espanol: "dormir", categoria: "Verbo" },
+    ],
+    gramatica: {
+      titulo: "PRESENT SIMPLE",
+      desc: "Rutinas y hechos generales",
+      formula: "Subject + Verb (-s/-es) + Complement",
+      columnas: [
+        { titulo: "I / You / We / They", verbo: "play / work", nota: "Verbo base" },
+        { titulo: "He / She / It", verbo: "plays / works", nota: "Agregar -s o -es" },
+        { titulo: "Fórmula General", verbo: "S + V + C", nota: "Ej: She likes pizza" },
+      ],
+      ejemplo: "She studies English every day",
+      roles: ["Sujeto", "Verbo", "Complemento", "Complemento", "Complemento"],
+    },
+    oraciones: [
+      { espanol: "Ella estudia inglés todos los días", ingles: "She studies English every day" },
+      { espanol: "Ellos juegan fútbol en la escuela", ingles: "They play soccer at school" },
+      { espanol: "Yo me despierto temprano", ingles: "I wake up early" },
+    ],
+    pronunciaciones: [
+      { ingles: "She studies English every day" },
+      { ingles: "They play soccer at school" },
+      { ingles: "I wake up early" },
+    ],
+    preguntas: [
+      { enunciado: "She ___ English every day.", alternativa_a: "study", alternativa_b: "studies", alternativa_c: "studying", alternativa_d: "studied", respuesta_correcta: "B" },
+      { enunciado: "They ___ soccer at school.", alternativa_a: "plays", alternativa_b: "playing", alternativa_c: "play", alternativa_d: "played", respuesta_correcta: "C" },
+      { enunciado: "I ___ up early.", alternativa_a: "wakes", alternativa_b: "wake", alternativa_c: "waking", alternativa_d: "woke", respuesta_correcta: "B" },
+      { enunciado: "He ___ breakfast at 7 a.m.", alternativa_a: "eat", alternativa_b: "eats", alternativa_c: "eating", alternativa_d: "ate", respuesta_correcta: "B" },
+      { enunciado: "We ___ in the library.", alternativa_a: "studies", alternativa_b: "studying", alternativa_c: "study", alternativa_d: "studied", respuesta_correcta: "C" },
+      { enunciado: "My mother ___ every day.", alternativa_a: "work", alternativa_b: "works", alternativa_c: "working", alternativa_d: "worked", respuesta_correcta: "B" },
+      { enunciado: "You ___ to music.", alternativa_a: "listens", alternativa_b: "listen", alternativa_c: "listening", alternativa_d: "listened", respuesta_correcta: "B" },
+      { enunciado: "The dog ___ in the yard.", alternativa_a: "run", alternativa_b: "runs", alternativa_c: "running", alternativa_d: "ran", respuesta_correcta: "B" },
+      { enunciado: "They ___ TV at night.", alternativa_a: "watches", alternativa_b: "watch", alternativa_c: "watching", alternativa_d: "watched", respuesta_correcta: "B" },
+      { enunciado: "She ___ her homework after school.", alternativa_a: "do", alternativa_b: "does", alternativa_c: "doing", alternativa_d: "did", respuesta_correcta: "B" },
     ],
   },
   {
     name: "🕒 Past Simple",
-    titulo: "PAST SIMPLE",
-    desc: "Acciones completadas en el pasado",
-    formula: "Subject + Verb (-ed / Irregular) + Complement",
-    columnas: [
-      { titulo: "Todos los sujetos", verbo: "played / went", nota: "Forma pasado" },
-      { titulo: "Negativo / Pregunta", verbo: "didn't + Verb", nota: "Usa auxiliar DID" },
-      { titulo: "Fórmula General", verbo: "S + V(ed) + C", nota: "Ej: They visited Paris" },
+    titulo: "Past Simple - Acciones Pasadas",
+    vocabulario: [
+      { ingles: "visited", espanol: "visitó", categoria: "Verbo" },
+      { ingles: "played", espanol: "jugó", categoria: "Verbo" },
+      { ingles: "watched", espanol: "miró", categoria: "Verbo" },
+      { ingles: "went", espanol: "fue", categoria: "Verbo" },
+      { ingles: "ate", espanol: "comió", categoria: "Verbo" },
+    ],
+    gramatica: {
+      titulo: "PAST SIMPLE",
+      desc: "Acciones completadas en el pasado",
+      formula: "Subject + Verb (-ed / Irregular) + Complement",
+      columnas: [
+        { titulo: "Todos los sujetos", verbo: "played / went", nota: "Forma pasado" },
+        { titulo: "Negativo / Pregunta", verbo: "didn't + Verb", nota: "Usa auxiliar DID" },
+        { titulo: "Fórmula General", verbo: "S + V(ed) + C", nota: "Ej: They visited Paris" },
+      ],
+      ejemplo: "They visited Paris last year",
+      roles: ["Sujeto", "Verbo", "Complemento", "Complemento", "Complemento"],
+    },
+    oraciones: [
+      { espanol: "Ellos visitaron París el año pasado", ingles: "They visited Paris last year" },
+      { espanol: "Ella jugó fútbol ayer", ingles: "She played soccer yesterday" },
+      { espanol: "Yo comí pizza anoche", ingles: "I ate pizza last night" },
+    ],
+    pronunciaciones: [
+      { ingles: "They visited Paris last year" },
+      { ingles: "She played soccer yesterday" },
+      { ingles: "I ate pizza last night" },
+    ],
+    preguntas: [
+      { enunciado: "They ___ Paris last year.", alternativa_a: "visit", alternativa_b: "visited", alternativa_c: "visiting", alternativa_d: "visits", respuesta_correcta: "B" },
+      { enunciado: "She ___ soccer yesterday.", alternativa_a: "play", alternativa_b: "plays", alternativa_c: "played", alternativa_d: "playing", respuesta_correcta: "C" },
+      { enunciado: "I ___ pizza last night.", alternativa_a: "eat", alternativa_b: "eats", alternativa_c: "ate", alternativa_d: "eating", respuesta_correcta: "C" },
+      { enunciado: "He ___ TV yesterday.", alternativa_a: "watch", alternativa_b: "watched", alternativa_c: "watches", alternativa_d: "watching", respuesta_correcta: "B" },
+      { enunciado: "We ___ to school last Monday.", alternativa_a: "go", alternativa_b: "goes", alternativa_c: "went", alternativa_d: "going", respuesta_correcta: "C" },
+      { enunciado: "They ___ the movie.", alternativa_a: "like", alternativa_b: "liked", alternativa_c: "likes", alternativa_d: "liking", respuesta_correcta: "B" },
+      { enunciado: "She ___ her homework.", alternativa_a: "did", alternativa_b: "do", alternativa_c: "does", alternativa_d: "doing", respuesta_correcta: "A" },
+      { enunciado: "I ___ my friend yesterday.", alternativa_a: "call", alternativa_b: "called", alternativa_c: "calls", alternativa_d: "calling", respuesta_correcta: "B" },
+      { enunciado: "He ___ a book last night.", alternativa_a: "readed", alternativa_b: "reads", alternativa_c: "read", alternativa_d: "reading", respuesta_correcta: "C" },
+      { enunciado: "We ___ at home.", alternativa_a: "stayed", alternativa_b: "stay", alternativa_c: "stays", alternativa_d: "staying", respuesta_correcta: "A" },
     ],
   },
   {
     name: "🚀 Present Continuous",
-    titulo: "PRESENT CONTINUOUS",
-    desc: "Acciones sucediendo en el momento",
-    formula: "Subject + AM / IS / ARE + Verb(-ing) + Complement",
-    columnas: [
-      { titulo: "I / He / She / It", verbo: "am / is working", nota: "Singular + Verb-ing" },
-      { titulo: "You / We / They", verbo: "are playing", nota: "Plural + Verb-ing" },
-      { titulo: "Fórmula General", verbo: "S + BE + V-ing", nota: "Ej: I am studying" },
+    titulo: "Present Continuous - Acciones en Progreso",
+    vocabulario: [
+      { ingles: "studying", espanol: "estudiando", categoria: "Verbo" },
+      { ingles: "playing", espanol: "jugando", categoria: "Verbo" },
+      { ingles: "reading", espanol: "leyendo", categoria: "Verbo" },
+      { ingles: "cooking", espanol: "cocinando", categoria: "Verbo" },
+      { ingles: "sleeping", espanol: "durmiendo", categoria: "Verbo" },
+    ],
+    gramatica: {
+      titulo: "PRESENT CONTINUOUS",
+      desc: "Acciones sucediendo en el momento",
+      formula: "Subject + AM / IS / ARE + Verb(-ing) + Complement",
+      columnas: [
+        { titulo: "I / He / She / It", verbo: "am / is working", nota: "Singular + Verb-ing" },
+        { titulo: "You / We / They", verbo: "are playing", nota: "Plural + Verb-ing" },
+        { titulo: "Fórmula General", verbo: "S + BE + V-ing", nota: "Ej: I am studying" },
+      ],
+      ejemplo: "I am studying English now",
+      roles: ["Sujeto", "Verbo", "Verbo", "Complemento", "Complemento"],
+    },
+    oraciones: [
+      { espanol: "Yo estoy estudiando inglés ahora", ingles: "I am studying English now" },
+      { espanol: "Ella está jugando fútbol", ingles: "She is playing soccer" },
+      { espanol: "Ellos están leyendo un libro", ingles: "They are reading a book" },
+    ],
+    pronunciaciones: [
+      { ingles: "I am studying English now" },
+      { ingles: "She is playing soccer" },
+      { ingles: "They are reading a book" },
+    ],
+    preguntas: [
+      { enunciado: "I ___ studying English now.", alternativa_a: "is", alternativa_b: "am", alternativa_c: "are", alternativa_d: "be", respuesta_correcta: "B" },
+      { enunciado: "She ___ playing soccer.", alternativa_a: "am", alternativa_b: "are", alternativa_c: "is", alternativa_d: "be", respuesta_correcta: "C" },
+      { enunciado: "They ___ reading a book.", alternativa_a: "is", alternativa_b: "am", alternativa_c: "are", alternativa_d: "be", respuesta_correcta: "C" },
+      { enunciado: "He ___ cooking now.", alternativa_a: "is", alternativa_b: "are", alternativa_c: "am", alternativa_d: "be", respuesta_correcta: "A" },
+      { enunciado: "We ___ watching TV.", alternativa_a: "is", alternativa_b: "am", alternativa_c: "are", alternativa_d: "be", respuesta_correcta: "C" },
+      { enunciado: "You ___ learning English.", alternativa_a: "is", alternativa_b: "are", alternativa_c: "am", alternativa_d: "be", respuesta_correcta: "B" },
+      { enunciado: "The baby ___ sleeping.", alternativa_a: "are", alternativa_b: "is", alternativa_c: "am", alternativa_d: "be", respuesta_correcta: "B" },
+      { enunciado: "I ___ doing my homework.", alternativa_a: "is", alternativa_b: "are", alternativa_c: "am", alternativa_d: "be", respuesta_correcta: "C" },
+      { enunciado: "They ___ playing in the park.", alternativa_a: "is", alternativa_b: "am", alternativa_c: "are", alternativa_d: "be", respuesta_correcta: "C" },
+      { enunciado: "She ___ listening to music.", alternativa_a: "are", alternativa_b: "am", alternativa_c: "is", alternativa_d: "be", respuesta_correcta: "C" },
     ],
   },
   {
     name: "💡 Modal (CAN)",
-    titulo: "MODAL VERBS (CAN)",
-    desc: "Habilidades y permisos",
-    formula: "Subject + CAN + Base Verb + Complement",
-    columnas: [
-      { titulo: "Todos los sujetos", verbo: "CAN", nota: "Sin cambio por sujeto" },
-      { titulo: "Verbo Principal", verbo: "speak / swim", nota: "Siempre forma base" },
-      { titulo: "Fórmula General", verbo: "S + CAN + V + C", nota: "Ej: She can swim" },
+    titulo: "Modal Verbs - CAN",
+    vocabulario: [
+      { ingles: "swim", espanol: "nadar", categoria: "Verbo" },
+      { ingles: "sing", espanol: "cantar", categoria: "Verbo" },
+      { ingles: "dance", espanol: "bailar", categoria: "Verbo" },
+      { ingles: "speak", espanol: "hablar", categoria: "Verbo" },
+      { ingles: "run", espanol: "correr", categoria: "Verbo" },
+    ],
+    gramatica: {
+      titulo: "MODAL VERBS (CAN)",
+      desc: "Habilidades y permisos",
+      formula: "Subject + CAN + Base Verb + Complement",
+      columnas: [
+        { titulo: "Todos los sujetos", verbo: "CAN", nota: "Sin cambio por sujeto" },
+        { titulo: "Verbo Principal", verbo: "speak / swim", nota: "Siempre forma base" },
+        { titulo: "Fórmula General", verbo: "S + CAN + V + C", nota: "Ej: She can swim" },
+      ],
+      ejemplo: "She can swim very well",
+      roles: ["Sujeto", "Modal", "Verbo", "Complemento", "Complemento"],
+    },
+    oraciones: [
+      { espanol: "Ella puede nadar muy bien", ingles: "She can swim very well" },
+      { espanol: "Yo puedo hablar inglés", ingles: "I can speak English" },
+      { espanol: "Ellos pueden correr rápido", ingles: "They can run fast" },
+    ],
+    pronunciaciones: [
+      { ingles: "She can swim very well" },
+      { ingles: "I can speak English" },
+      { ingles: "They can run fast" },
+    ],
+    preguntas: [
+      { enunciado: "She ___ swim very well.", alternativa_a: "cans", alternativa_b: "can", alternativa_c: "can to", alternativa_d: "caning", respuesta_correcta: "B" },
+      { enunciado: "I ___ speak English.", alternativa_a: "can", alternativa_b: "cans", alternativa_c: "can to", alternativa_d: "caning", respuesta_correcta: "A" },
+      { enunciado: "They ___ run fast.", alternativa_a: "cans", alternativa_b: "can to", alternativa_c: "can", alternativa_d: "caning", respuesta_correcta: "C" },
+      { enunciado: "He ___ sing very well.", alternativa_a: "can", alternativa_b: "cans", alternativa_c: "can to", alternativa_d: "singing", respuesta_correcta: "A" },
+      { enunciado: "We ___ dance at the party.", alternativa_a: "cans", alternativa_b: "can to", alternativa_c: "can", alternativa_d: "caning", respuesta_correcta: "C" },
+      { enunciado: "You ___ play the guitar.", alternativa_a: "can", alternativa_b: "cans", alternativa_c: "can to", alternativa_d: "caning", respuesta_correcta: "A" },
+      { enunciado: "The bird ___ fly.", alternativa_a: "cans", alternativa_b: "can to", alternativa_c: "can", alternativa_d: "caning", respuesta_correcta: "C" },
+      { enunciado: "She ___ cook dinner.", alternativa_a: "can", alternativa_b: "cans", alternativa_c: "can to", alternativa_d: "caning", respuesta_correcta: "A" },
+      { enunciado: "I ___ help you.", alternativa_a: "cans", alternativa_b: "can to", alternativa_c: "can", alternativa_d: "caning", respuesta_correcta: "C" },
+      { enunciado: "They ___ read this book.", alternativa_a: "can", alternativa_b: "cans", alternativa_c: "can to", alternativa_d: "caning", respuesta_correcta: "A" },
     ],
   },
 ];
@@ -104,11 +251,13 @@ function SectionAccordion({
   number,
   title,
   defaultOpen = true,
+  completed = false,
   children,
 }: {
   number: string;
   title: string;
   defaultOpen?: boolean;
+  completed?: boolean;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -121,8 +270,13 @@ function SectionAccordion({
         aria-expanded={open}
         className="w-full flex items-center justify-between bg-sky-50/60 p-4 md:p-5 rounded-2xl border-2 border-sky-100 hover:border-sky-200 hover:bg-sky-50 transition-all cursor-pointer text-left"
       >
-        <span className="text-lg md:text-xl font-extrabold text-[#1cb0f6]">
+        <span className="text-lg md:text-xl font-extrabold text-[#1cb0f6] flex items-center gap-2">
           {number}. {title}
+          {completed && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
+              <CheckCircle className="w-3.5 h-3.5" /> Completado
+            </span>
+          )}
         </span>
         <div className="flex items-center gap-2 shrink-0">
           <span className="text-xs text-sky-500 font-bold uppercase tracking-wider">
@@ -186,6 +340,17 @@ function DetailsCollapsible({
   );
 }
 
+function createEmptyPreguntas(count = 10): PreguntaItem[] {
+  return Array.from({ length: count }, () => ({
+    enunciado: "",
+    alternativa_a: "",
+    alternativa_b: "",
+    alternativa_c: "",
+    alternativa_d: "",
+    respuesta_correcta: "A" as const,
+  }));
+}
+
 export default function LessonForm({
   editingLesson,
   onSave,
@@ -226,9 +391,11 @@ export default function LessonForm({
   const [pronunciaciones, setPronunciaciones] = useState<PronunciacionItem[]>(
     () => editingLesson?.pronunciaciones?.map((item) => ({ ...item })) ?? [],
   );
-  const [preguntas, setPreguntas] = useState<PreguntaItem[]>(
-    () => editingLesson?.preguntas?.map((item) => ({ ...item })) ?? [],
-  );
+  const [preguntas, setPreguntas] = useState<PreguntaItem[]>(() => {
+    const base = editingLesson?.preguntas?.map((item) => ({ ...item })) ?? createEmptyPreguntas();
+    if (base.length >= 10) return base;
+    return [...base, ...createEmptyPreguntas(10 - base.length)];
+  });
 
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -251,7 +418,47 @@ export default function LessonForm({
     setEjemploRoles([]);
     setOraciones([]);
     setPronunciaciones([]);
-    setPreguntas([]);
+    setPreguntas(createEmptyPreguntas());
+  };
+
+  const generalComplete = titulo.trim().length > 0;
+  const vocabComplete = vocabulario.some(
+    (item) => item.ingles.trim() && item.espanol.trim(),
+  );
+  const grammarComplete =
+    gramaticaTitulo.trim() !== DEFAULT_GRAMATICA_TITULO ||
+    gramaticaDesc.trim() !== DEFAULT_GRAMATICA_DESC ||
+    formulaGramatica.trim() !== DEFAULT_GRAMATICA_FORMULA ||
+    ejemploOracion.trim().length > 0;
+  const sentencesComplete = oraciones.some(
+    (item) => item.ingles.trim() && item.espanol.trim(),
+  );
+  const pronunciationComplete = pronunciaciones.some((item) => item.ingles.trim());
+  const questionsComplete =
+    preguntas.length === 10 &&
+    preguntas.every(
+      (item) =>
+        item.enunciado.trim() &&
+        item.alternativa_a.trim() &&
+        item.alternativa_b.trim() &&
+        item.alternativa_c.trim() &&
+        item.alternativa_d.trim(),
+    );
+
+  const applyLessonTemplate = (template: LessonTemplate) => {
+    setTitulo(template.titulo);
+    setVocabulario(template.vocabulario.map((item) => ({ ...item })));
+    setGramaticaTitulo(template.gramatica.titulo);
+    setGramaticaDesc(template.gramatica.desc);
+    setFormulaGramatica(template.gramatica.formula);
+    setGramaticaColumnas(template.gramatica.columnas.map((col) => ({ ...col })));
+    setEjemploOracion(template.gramatica.ejemplo);
+    setEjemploRoles([...template.gramatica.roles]);
+    setOraciones(template.oraciones.map((item) => ({ ...item })));
+    setPronunciaciones(template.pronunciaciones.map((item) => ({ ...item })));
+    setPreguntas(template.preguntas.map((item) => ({ ...item })));
+    setError(null);
+    setSuccess(null);
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -342,8 +549,29 @@ export default function LessonForm({
 
       <form onSubmit={handleSubmit} className="space-y-8" noValidate>
         {/* 1. GENERAL */}
-        <SectionAccordion number="1" title="General" defaultOpen={true}>
+        <SectionAccordion number="1" title="General" defaultOpen={true} completed={generalComplete}>
           <div className="space-y-4">
+            <div className="bg-sky-50/80 p-4 rounded-xl border border-sky-100 space-y-2">
+              <span className="text-xs font-black text-sky-700 uppercase tracking-wider flex items-center gap-1.5">
+                ✨ Plantillas rápidas (rellenan toda la lección)
+              </span>
+              <p className="text-xs text-slate-500 font-medium">
+                Elige un tema común y se completarán las secciones 1 a 6 automáticamente.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {LESSON_TEMPLATES.map((template) => (
+                  <button
+                    key={template.name}
+                    type="button"
+                    onClick={() => applyLessonTemplate(template)}
+                    className="px-3 py-1.5 bg-white hover:bg-sky-500 hover:text-white border-2 border-sky-200 text-sky-700 font-bold text-xs rounded-lg transition-all cursor-pointer shadow-xs active:scale-95"
+                  >
+                    {template.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div>
               <label
                 htmlFor="lesson-title"
@@ -397,7 +625,7 @@ export default function LessonForm({
         </SectionAccordion>
 
         {/* 2. VOCABULARIO INICIAL */}
-        <SectionAccordion number="2" title="Vocabulario Inicial" defaultOpen={true}>
+        <SectionAccordion number="2" title="Vocabulario Inicial" defaultOpen={false} completed={vocabComplete}>
           <VocabTable
             items={vocabulario}
             onAdd={(item) => setVocabulario((prev) => [...prev, item])}
@@ -413,33 +641,7 @@ export default function LessonForm({
         </SectionAccordion>
 
         {/* 3. ESTRUCTURA GRAMATICAL */}
-        <SectionAccordion number="3" title="Estructura Gramatical" defaultOpen={true}>
-          {/* Plantillas Rápidas */}
-          <div className="bg-sky-50/80 p-4 rounded-xl border border-sky-100 space-y-2">
-            <span className="text-xs font-black text-sky-700 uppercase tracking-wider flex items-center gap-1.5">
-              ✨ Plantillas Rápidas (Llená la gramática con 1 clic):
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {GRAMMAR_PRESETS.map((preset) => (
-                <button
-                  key={preset.name}
-                  type="button"
-                  onClick={() => {
-                    setGramaticaTitulo(preset.titulo);
-                    setGramaticaDesc(preset.desc);
-                    setFormulaGramatica(preset.formula);
-                    setGramaticaColumnas(
-                      preset.columnas.map((col) => ({ ...col })),
-                    );
-                  }}
-                  className="px-3 py-1.5 bg-white hover:bg-sky-500 hover:text-white border-2 border-sky-200 text-sky-700 font-bold text-xs rounded-lg transition-all cursor-pointer shadow-xs active:scale-95"
-                >
-                  {preset.name}
-                </button>
-              ))}
-            </div>
-          </div>
-
+        <SectionAccordion number="3" title="Estructura Gramatical" defaultOpen={false} completed={grammarComplete}>
           {/* Título y Descripción */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -643,12 +845,12 @@ export default function LessonForm({
         </SectionAccordion>
 
         {/* 4. ORACIONES PARA ARMAR */}
-        <SectionAccordion number="4" title="Oraciones para armar" defaultOpen={true}>
+        <SectionAccordion number="4" title="Oraciones para armar" defaultOpen={false} completed={sentencesComplete}>
           <SentenceTable oraciones={oraciones} onChange={setOraciones} />
         </SectionAccordion>
 
         {/* 5. PRONUNCIACIÓN */}
-        <SectionAccordion number="5" title="Pronunciación" defaultOpen={true}>
+        <SectionAccordion number="5" title="Pronunciación" defaultOpen={false} completed={pronunciationComplete}>
           <PronunciationTable
             pronunciaciones={pronunciaciones}
             onChange={setPronunciaciones}
@@ -659,7 +861,8 @@ export default function LessonForm({
         <SectionAccordion
           number="6"
           title="Preguntas de evaluación (A/B/C/D)"
-          defaultOpen={true}
+          defaultOpen={false}
+          completed={questionsComplete}
         >
           <QuestionTable preguntas={preguntas} onChange={setPreguntas} />
         </SectionAccordion>

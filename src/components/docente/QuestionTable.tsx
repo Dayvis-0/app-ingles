@@ -1,4 +1,4 @@
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { PreguntaItem } from "../../lib/lecciones";
 
 interface QuestionTableProps {
@@ -16,8 +16,21 @@ const ALTERNATIVAS: Array<{
   { key: "alternativa_d", label: "D" },
 ];
 
+const TOTAL_PREGUNTAS = 10;
+
 const INPUT_CLASS =
   "w-full px-3 py-2.5 text-sm md:text-base font-bold border-2 border-slate-200 rounded-xl outline-none focus:border-sky-500 bg-white";
+
+function createEmptyPregunta(): PreguntaItem {
+  return {
+    enunciado: "",
+    alternativa_a: "",
+    alternativa_b: "",
+    alternativa_c: "",
+    alternativa_d: "",
+    respuesta_correcta: "A",
+  };
+}
 
 export default function QuestionTable({
   preguntas,
@@ -45,29 +58,16 @@ export default function QuestionTable({
   };
 
   const handleAdd = () => {
-    onChange([
-      ...preguntas,
-      {
-        enunciado: "",
-        alternativa_a: "",
-        alternativa_b: "",
-        alternativa_c: "",
-        alternativa_d: "",
-        respuesta_correcta: "A",
-      },
-    ]);
-  };
-
-  const handleRemove = (idx: number) => {
-    onChange(preguntas.filter((_, i) => i !== idx));
+    if (preguntas.length >= TOTAL_PREGUNTAS) return;
+    onChange([...preguntas, createEmptyPregunta()]);
   };
 
   return (
     <div className="bg-slate-50 p-5 md:p-6 rounded-2xl border-2 border-slate-200 space-y-4">
       <p className="text-sm md:text-base text-slate-500 font-medium leading-relaxed">
-        Creá las preguntas de selección múltiple de la evaluación final. Cada
-        pregunta necesita un enunciado, cuatro alternativas y una respuesta
-        correcta.
+        La evaluación debe tener {TOTAL_PREGUNTAS} preguntas de selección
+        múltiple. Cada pregunta necesita un enunciado, cuatro alternativas y una
+        respuesta correcta.
       </p>
 
       {preguntas.length === 0 ? (
@@ -90,15 +90,6 @@ export default function QuestionTable({
                 <span className="text-xs font-black text-sky-600 uppercase tracking-wider">
                   Pregunta {idx + 1}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => handleRemove(idx)}
-                  className="text-rose-500 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 p-2 rounded-xl border border-rose-100 transition-colors cursor-pointer"
-                  title="Eliminar pregunta"
-                  aria-label={`Eliminar pregunta ${idx + 1}`}
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
               </div>
 
               <div>
@@ -191,13 +182,15 @@ export default function QuestionTable({
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={handleAdd}
-        className="w-full sm:w-auto py-3 px-5 bg-sky-500 hover:bg-sky-600 text-white rounded-xl text-sm md:text-base font-black tracking-wide transition-colors cursor-pointer active:scale-95 flex items-center justify-center gap-2 shadow-xs"
-      >
-        <Plus className="w-4 h-4" /> Agregar pregunta
-      </button>
+      {preguntas.length < TOTAL_PREGUNTAS && (
+        <button
+          type="button"
+          onClick={handleAdd}
+          className="w-full sm:w-auto py-3 px-5 bg-sky-500 hover:bg-sky-600 text-white rounded-xl text-sm md:text-base font-black tracking-wide transition-colors cursor-pointer active:scale-95 flex items-center justify-center gap-2 shadow-xs"
+        >
+          <Plus className="w-4 h-4" /> Agregar pregunta ({preguntas.length}/{TOTAL_PREGUNTAS})
+        </button>
+      )}
     </div>
   );
 }
