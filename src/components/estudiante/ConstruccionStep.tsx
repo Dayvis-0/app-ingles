@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   Check,
@@ -21,13 +21,16 @@ type ConstruccionStepProps = {
   oraciones: OracionItem[];
   completadas: number[];
   onComplete: (index: number) => void;
+  attentionNonce?: number;
 };
 
 export default function ConstruccionStep({
   oraciones,
   completadas,
   onComplete,
+  attentionNonce = 0,
 }: ConstruccionStepProps) {
+  const [highlighted, setHighlighted] = useState(false);
   const total = oraciones.length;
   const [indice, setIndice] = useState(() => {
     const pendiente = oraciones.findIndex((_, i) => !completadas.includes(i));
@@ -40,6 +43,16 @@ export default function ConstruccionStep({
   const completado = total > 0 && resueltas === total;
   const indiceSeguro = total === 0 ? 0 : Math.min(indice, total - 1);
   const oracionActual = oraciones[indiceSeguro];
+
+  useEffect(() => {
+    if (attentionNonce <= 0) return;
+    const frame = window.requestAnimationFrame(() => setHighlighted(true));
+    const timeout = window.setTimeout(() => setHighlighted(false), 1600);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timeout);
+    };
+  }, [attentionNonce]);
 
   const handleSiguiente = () => {
     if (indiceSeguro < total - 1) {
@@ -99,12 +112,17 @@ export default function ConstruccionStep({
 
       {total > 0 && (
         <div
+          id="current-step-status"
           role="status"
           aria-live="polite"
-          className={`w-full rounded-xl p-4 flex items-center gap-3 border-2 transition-all duration-200 ${
+          className={`w-full rounded-xl p-4 flex items-center gap-3 border-2 transition-all duration-300 ${
             completado
               ? "bg-[#d7ffb7] border-[#58cc02]"
               : "bg-slate-50 border-slate-200"
+          } ${
+            highlighted
+              ? "ring-4 ring-sky-300 shadow-lg scale-[1.01]"
+              : ""
           }`}
         >
           <div

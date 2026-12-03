@@ -56,9 +56,16 @@ export default function EstudianteLeccionView() {
     [],
   );
   const [frasesCompletadas, setFrasesCompletadas] = useState<number[]>([]);
+  const [gramaticaPalabrasTocadas, setGramaticaPalabrasTocadas] = useState<
+    number[]
+  >([]);
+  const [attentionNonce, setAttentionNonce] = useState(0);
+  const [grammarHighlighted, setGrammarHighlighted] = useState(false);
   const [resultadoEvaluacion, setResultadoEvaluacion] =
     useState<ResultadoEvaluacion | null>(null);
   const guardandoResultadoRef = useRef(false);
+  const footerRef = useRef<HTMLElement | null>(null);
+  const prevStepCompleteRef = useRef<boolean | null>(null);
   const [activeGrammarWordIdx, setActiveGrammarWordIdx] = useState<
     number | null
   >(null);
@@ -80,6 +87,7 @@ export default function EstudianteLeccionView() {
       setVistosVocabulario([]);
       setOracionesCompletadas([]);
       setFrasesCompletadas([]);
+      setGramaticaPalabrasTocadas([]);
       setResultadoEvaluacion(null);
 
       try {
@@ -146,6 +154,7 @@ export default function EstudianteLeccionView() {
   };
 
   const handleNext = () => {
+    if (!isCurrentStepComplete) return;
     if (currentStepIndex < ETAPAS_LECCION.length - 1) {
       goToStep(currentStepIndex + 1);
     } else {
@@ -179,6 +188,92 @@ export default function EstudianteLeccionView() {
     setShowExitConfirm(false);
     navigate("/estudiante");
   };
+
+  const vocabItems =
+    leccion && leccion.vocabulario.length > 0
+      ? leccion.vocabulario
+      : DEFAULT_VOCAB_PREVIEW;
+  const grammarExampleWords = (leccion?.gramatica?.ejemplo || "")
+    .split(" ")
+    .filter(Boolean);
+  const frasesPronunciacion =
+    leccion && leccion.pronunciaciones.length > 0
+      ? leccion.pronunciaciones.map((pronunciacion) => pronunciacion.ingles)
+      : leccion
+        ? [
+            leccion.oraciones[0]?.ingles ??
+              leccion.gramatica?.ejemplo ??
+              "English is fun and easy",
+          ]
+        : ["English is fun and easy"];
+
+  const isCurrentStepComplete = (() => {
+    if (!leccion) return false;
+    switch (currentStep.key) {
+      case "vocabulario":
+        return (
+          vocabItems.length === 0 ||
+          vocabItems.every((item) => vistosVocabulario.includes(item.ingles))
+        );
+      case "gramatica":
+        return (
+          grammarExampleWords.length === 0 ||
+          grammarExampleWords.every((_, i) =>
+            gramaticaPalabrasTocadas.includes(i),
+          )
+        );
+      case "construccion-de-oraciones":
+        return (
+          leccion.oraciones.length === 0 ||
+          leccion.oraciones.every((_, i) => oracionesCompletadas.includes(i))
+        );
+      case "pronunciacion":
+        return (
+          frasesPronunciacion.length === 0 ||
+          frasesPronunciacion.every((_, i) => frasesCompletadas.includes(i))
+        );
+      case "evaluacion":
+        return completedTour || Boolean(resultadoEvaluacion);
+      default:
+        return true;
+    }
+  })();
+
+  useEffect(() => {
+    if (loadState !== "ready") {
+      prevStepCompleteRef.current = null;
+      return;
+    }
+    if (prevStepCompleteRef.current === null) {
+      prevStepCompleteRef.current = isCurrentStepComplete;
+      return;
+    }
+    if (isCurrentStepComplete && !prevStepCompleteRef.current) {
+      footerRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
+    }
+    prevStepCompleteRef.current = isCurrentStepComplete;
+  }, [isCurrentStepComplete, currentStepIndex, loadState]);
+
+  useEffect(() => {
+    if (attentionNonce <= 0) return;
+    const frame = window.requestAnimationFrame(() =>
+      setGrammarHighlighted(true),
+    );
+    document
+      .getElementById("current-step-status")
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const timeout = window.setTimeout(
+      () => setGrammarHighlighted(false),
+      1600,
+    );
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timeout);
+    };
+  }, [attentionNonce]);
 
   if (loadState === "loading") {
     return (
@@ -218,8 +313,6 @@ export default function EstudianteLeccionView() {
     );
   }
 
-  const vocabItems =
-    leccion.vocabulario.length > 0 ? leccion.vocabulario : DEFAULT_VOCAB_PREVIEW;
   const grammarTitle =
     leccion.gramatica?.nombre_tema || DEFAULT_GRAMATICA_TITULO;
   const grammarDesc = leccion.gramatica?.explicacion || DEFAULT_GRAMATICA_DESC;
@@ -230,18 +323,7 @@ export default function EstudianteLeccionView() {
     leccion.gramatica.gramatica_columnas.length > 0
       ? leccion.gramatica.gramatica_columnas
       : DEFAULT_GRAMATICA_COLUMNAS;
-  const grammarExampleWords = (leccion.gramatica?.ejemplo || "")
-    .split(" ")
-    .filter(Boolean);
   const grammarExampleRoles = leccion.gramatica?.ejemplo_roles ?? [];
-  const frasesPronunciacion =
-    leccion.pronunciaciones.length > 0
-      ? leccion.pronunciaciones.map((pronunciacion) => pronunciacion.ingles)
-      : [
-          leccion.oraciones[0]?.ingles ??
-            leccion.gramatica?.ejemplo ??
-            "English is fun and easy",
-        ];
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f7f7f7]">
@@ -341,6 +423,7 @@ export default function EstudianteLeccionView() {
                 palabras={vocabItems}
                 vistos={vistosVocabulario}
                 onListen={handleListenWord}
+                attentionNonce={attentionNonce}
               />
             )}
 
@@ -427,6 +510,9 @@ export default function EstudianteLeccionView() {
                             onMouseEnter={() => setActiveGrammarWordIdx(idx)}
                             onClick={() => {
                               setActiveGrammarWordIdx(idx);
+                              setGramaticaPalabrasTocadas((prev) =>
+                                prev.includes(idx) ? prev : [...prev, idx],
+                              );
                               void speakWord(word);
                             }}
                             className={`px-2 py-1 rounded-lg cursor-pointer transition-colors ${
@@ -448,12 +534,73 @@ export default function EstudianteLeccionView() {
                         </span>
                       ) : (
                         <span className="text-xs text-slate-400 font-bold">
-                          Toca o pasa el cursor sobre una palabra para ver su rol gramatical.
+                          Toca cada palabra del ejemplo para escucharla y ver su rol gramatical.
                         </span>
                       )}
                     </div>
                   </div>
                 )}
+
+                {grammarExampleWords.length > 0 &&
+                  (() => {
+                    const totalGrammarWords = grammarExampleWords.length;
+                    const touchedGrammarWords = grammarExampleWords.filter(
+                      (_, i) => gramaticaPalabrasTocadas.includes(i),
+                    ).length;
+                    const grammarComplete =
+                      touchedGrammarWords === totalGrammarWords;
+                    const faltanGrammar =
+                      totalGrammarWords - touchedGrammarWords;
+
+                    return (
+                      <div
+                      id="current-step-status"
+                      role="status"
+                      aria-live="polite"
+                      className={`w-full rounded-xl p-4 flex items-center gap-3 border-2 transition-all duration-300 ${
+                        grammarComplete
+                          ? "bg-[#d7ffb7] border-[#58cc02]"
+                          : "bg-slate-50 border-slate-200"
+                      } ${
+                        grammarHighlighted
+                          ? "ring-4 ring-sky-300 shadow-lg scale-[1.01]"
+                          : ""
+                      }`}
+                    >
+                      <div
+                        className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-white shadow-sm ${
+                          grammarComplete
+                            ? "text-emerald-500"
+                            : "text-slate-500"
+                        }`}
+                      >
+                        {grammarComplete ? (
+                          <CheckCircle2 className="w-5 h-5" />
+                        ) : (
+                          <span className="text-lg">📘</span>
+                        )}
+                      </div>
+                      <div className="text-left">
+                        <p
+                          className={`text-sm font-extrabold leading-tight ${
+                            grammarComplete
+                              ? "text-[#58cc02]"
+                              : "text-slate-800"
+                          }`}
+                        >
+                          {grammarComplete
+                            ? "¡Bloque completado!"
+                            : `Gramática (${touchedGrammarWords}/${totalGrammarWords})`}
+                        </p>
+                        <p className="text-[11px] font-bold mt-0.5 text-slate-600">
+                          {grammarComplete
+                            ? "Ya revisaste la gramática y tocaste todas las palabras del ejemplo."
+                            : `Te faltan ${faltanGrammar} palabra(s) del ejemplo por tocar.`}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             )}
 
@@ -463,6 +610,7 @@ export default function EstudianteLeccionView() {
                 oraciones={leccion.oraciones}
                 completadas={oracionesCompletadas}
                 onComplete={handleOracionResuelta}
+                attentionNonce={attentionNonce}
               />
             )}
 
@@ -472,6 +620,7 @@ export default function EstudianteLeccionView() {
                 frases={frasesPronunciacion}
                 completadas={frasesCompletadas}
                 onComplete={handleFraseResuelta}
+                attentionNonce={attentionNonce}
               />
             )}
 
@@ -511,7 +660,10 @@ export default function EstudianteLeccionView() {
         )}
 
         {!completedTour && currentStep.key !== "evaluacion" && (
-          <footer className="bg-white border-2 border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
+          <footer
+            ref={footerRef}
+            className="bg-white border-2 border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs"
+          >
             <div className="text-center sm:text-left">
               <p className="text-xs font-black uppercase tracking-wider text-slate-400">
                 Etapa {currentStepIndex + 1} de {ETAPAS_LECCION.length}
@@ -534,8 +686,24 @@ export default function EstudianteLeccionView() {
 
               <button
                 type="button"
-                onClick={handleNext}
-                className="flex-1 sm:flex-initial py-3 px-6 rounded-xl font-black text-sm uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer btn-3d-green"
+                onClick={() => {
+                  if (!isCurrentStepComplete) {
+                    setAttentionNonce((n) => n + 1);
+                    return;
+                  }
+                  handleNext();
+                }}
+                aria-disabled={!isCurrentStepComplete}
+                title={
+                  isCurrentStepComplete
+                    ? undefined
+                    : "Completa la etapa para continuar"
+                }
+                className={`flex-1 sm:flex-initial py-3 px-6 rounded-xl font-black text-sm uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer btn-3d-green ${
+                  !isCurrentStepComplete
+                    ? "opacity-40 shadow-none"
+                    : ""
+                }`}
               >
                 {currentStepIndex < ETAPAS_LECCION.length - 1 ? (
                   <>

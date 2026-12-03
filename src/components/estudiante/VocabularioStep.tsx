@@ -1,23 +1,37 @@
 import { Check, CheckCircle2, Volume2 } from "lucide-react";
+import { useEffect, useState } from "react";
 import type { VocabularioItem } from "../../lib/lecciones";
 
 type VocabularioStepProps = {
   palabras: VocabularioItem[];
   vistos: string[];
   onListen: (palabra: string) => void;
+  attentionNonce?: number;
 };
 
 export default function VocabularioStep({
   palabras,
   vistos,
   onListen,
+  attentionNonce = 0,
 }: VocabularioStepProps) {
+  const [highlighted, setHighlighted] = useState(false);
   const total = palabras.length;
   const escuchadas = palabras.filter((item) =>
     vistos.includes(item.ingles),
   ).length;
   const faltantes = total - escuchadas;
   const completado = total > 0 && faltantes === 0;
+
+  useEffect(() => {
+    if (attentionNonce <= 0) return;
+    const frame = window.requestAnimationFrame(() => setHighlighted(true));
+    const timeout = window.setTimeout(() => setHighlighted(false), 1600);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timeout);
+    };
+  }, [attentionNonce]);
 
   return (
     <div className="space-y-6">
@@ -124,12 +138,17 @@ export default function VocabularioStep({
 
       {total > 0 && (
         <div
+          id="current-step-status"
           role="status"
           aria-live="polite"
-          className={`w-full rounded-xl p-4 flex items-center gap-3 border-2 transition-all duration-200 ${
+          className={`w-full rounded-xl p-4 flex items-center gap-3 border-2 transition-all duration-300 ${
             completado
               ? "bg-[#d7ffb7] border-[#58cc02]"
               : "bg-slate-50 border-slate-200"
+          } ${
+            highlighted
+              ? "ring-4 ring-sky-300 shadow-lg scale-[1.01]"
+              : ""
           }`}
         >
           <div
