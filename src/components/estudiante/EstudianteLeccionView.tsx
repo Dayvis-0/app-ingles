@@ -425,7 +425,10 @@ export default function EstudianteLeccionView() {
                             key={`${word}-${idx}`}
                             type="button"
                             onMouseEnter={() => setActiveGrammarWordIdx(idx)}
-                            onClick={() => setActiveGrammarWordIdx(idx)}
+                            onClick={() => {
+                              setActiveGrammarWordIdx(idx);
+                              void speakWord(word);
+                            }}
                             className={`px-2 py-1 rounded-lg cursor-pointer transition-colors ${
                               isActive
                                 ? "text-[#1cb0f6] bg-sky-100 underline decoration-2 underline-offset-4"

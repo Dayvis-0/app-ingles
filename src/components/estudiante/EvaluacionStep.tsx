@@ -8,6 +8,7 @@ import {
   X,
 } from "lucide-react";
 import type { PreguntaItem } from "../../lib/lecciones";
+import { speakWord } from "../../lib/tts";
 import {
   NOTA_APROBATORIA,
   NOTA_MAXIMA,
@@ -248,7 +249,10 @@ export default function EvaluacionStep({
                 key={letra}
                 type="button"
                 onClick={() => {
-                  if (!confirmada) setSeleccion(letra);
+                  if (!confirmada) {
+                    setSeleccion(letra);
+                    void speakWord(texto);
+                  }
                 }}
                 disabled={confirmada}
                 aria-pressed={isSelected}

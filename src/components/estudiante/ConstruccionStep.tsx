@@ -182,6 +182,7 @@ function EjercicioOracion({
     if (palabra === undefined) return;
     setElegidas((prev) => [...prev, palabra]);
     setBurbujas((prev) => prev.filter((_, i) => i !== indiceBurbuja));
+    void speakWord(palabra);
   };
 
   const quitarPalabra = (indiceElegida: number) => {
@@ -190,6 +191,7 @@ function EjercicioOracion({
     if (palabra === undefined) return;
     setElegidas((prev) => prev.filter((_, i) => i !== indiceElegida));
     setBurbujas((prev) => [...prev, palabra]);
+    void speakWord(palabra);
   };
 
   const comprobar = () => {
