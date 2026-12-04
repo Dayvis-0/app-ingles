@@ -185,6 +185,7 @@ export default function LessonList({
         title="Eliminar lección"
         message="¿Estás seguro que deseas eliminar este tema por completo? Esta acción no se puede deshacer."
         confirmText="Sí, eliminar"
+        confirmLoadingText="Eliminando..."
         cancelText="Cancelar"
         variant="danger"
         confirmLoading={isDeleting}

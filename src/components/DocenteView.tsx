@@ -111,6 +111,24 @@ export default function DocenteView() {
     }
   }, []);
 
+  const reloadResults = useCallback(async (currentDocenteId: number) => {
+    setResultsLoading(true);
+    try {
+      const data = await fetchResultadosPorDocente(currentDocenteId);
+      setResultRows(data);
+      setResultsError(null);
+    } catch (err) {
+      console.error("Error al recargar resultados:", err);
+      setResultsError(
+        err instanceof Error
+          ? err.message
+          : "No se pudieron cargar los resultados de evaluación.",
+      );
+    } finally {
+      setResultsLoading(false);
+    }
+  }, []);
+
   const handleSave = async (data: LeccionInput) => {
     if (!docenteId) {
       throw new Error("No se encontró el perfil del docente.");
@@ -136,6 +154,7 @@ export default function DocenteView() {
     setActionError(null);
     // Optimistic delete
     setLessons((prev) => prev.filter((l) => l.id_leccion !== id));
+    setResultRows((prev) => prev.filter((r) => r.idLeccion !== id));
 
     try {
       await deleteLeccion(id, docenteId);
@@ -147,6 +166,7 @@ export default function DocenteView() {
           : "No se pudo eliminar la lección.",
       );
       await reloadLessons(docenteId);
+      await reloadResults(docenteId);
     }
   };
 
